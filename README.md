@@ -99,7 +99,11 @@ The tests need one booted iPad simulator. They make no sound: the sound engine r
 
 Version 1.0. Playback, decks, trimming and import have been used at real events on an iPad. Linking between devices, several outputs, the preview and the microphone are newer: they pass the tests but have seen little use on real hardware. Reports and pull requests are welcome.
 
-The tip section in Settings uses In-App Purchase and only works in an App Store build.
+The tip section in Settings uses In-App Purchase; it shows only in an App Store build that has tips set up.
+
+## Privacy
+
+CueTiles collects nothing. See [PRIVACY.md](PRIVACY.md).
 
 ## Licence
 

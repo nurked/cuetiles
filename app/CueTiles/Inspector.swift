@@ -264,6 +264,7 @@ struct SettingsSheet: View {
                 TipSection().quietRows()
                 Section { NavigationLink("Credits for the demo music and effects") { CreditsView() } }.quietRows()
             }
+            .task { await Tips.shared.load() }
             .navigationTitle(page.title)
         }
     }

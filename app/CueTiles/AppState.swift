@@ -11,7 +11,7 @@ enum Instance {
     /// This copy closed an older one when it started; said once on the playing screen.
     private(set) static var replacedAnother = false
     #if targetEnvironment(macCatalyst)
-    private static let note = "com.ifc.instacue.takeover" as CFString
+    private static let note = "net.intelligentforge.cuetiles.takeover" as CFString
     private static var file: URL { Link.support.appendingPathComponent("running.pid") }
     private static func alive(_ pid: Int32) -> Bool { kill(pid, 0) == 0 || errno == EPERM }
     private static func holder() -> Int32? {

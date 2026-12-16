@@ -3,7 +3,8 @@ import StoreKit
 
 /// Optional tips through Apple's In-App Purchase. The app itself is free and has no ads.
 @Observable final class Tips {
-    static let ids = ["com.ifc.instacue.tip.small", "com.ifc.instacue.tip.medium", "com.ifc.instacue.tip.large"]
+    static let shared = Tips()
+    static let ids = ["net.intelligentforge.cuetiles.tip.small", "net.intelligentforge.cuetiles.tip.medium", "net.intelligentforge.cuetiles.tip.large"]
     var products: [Product] = []
     var loaded = false
     var thanks = false
@@ -31,31 +32,29 @@ import StoreKit
     }
 }
 
+/// Shown only when the App Store has tip products to offer; otherwise the section is not there at all.
+/// The page that holds it calls `Tips.shared.load()`.
 struct TipSection: View {
-    @State private var tips = Tips()
+    @Bindable private var tips = Tips.shared
     var body: some View {
+        if !tips.products.isEmpty { section }
+    }
+    private var section: some View {
         Section {
-            if !tips.loaded {
-                HStack { ProgressView(); Text("Loading…").foregroundStyle(.secondary) }
-            } else if tips.products.isEmpty {
-                Text("Tips are not available right now.").foregroundStyle(.secondary)
-            } else {
-                ForEach(tips.products, id: \.id) { p in
-                    Button {
-                        Task { await tips.buy(p) }
-                    } label: {
-                        HStack {
-                            Text(p.displayName)
-                            Spacer()
-                            Text(p.displayPrice).foregroundStyle(.secondary)
-                        }
+            ForEach(tips.products, id: \.id) { p in
+                Button {
+                    Task { await tips.buy(p) }
+                } label: {
+                    HStack {
+                        Text(p.displayName)
+                        Spacer()
+                        Text(p.displayPrice).foregroundStyle(.secondary)
                     }
                 }
             }
         } header: { Text("Support \(appName)") } footer: {
             Text("\(appName) is free, with no ads and nothing locked. If it is useful to you, a tip helps pay for future development. A tip unlocks nothing; it is only a thank-you.")
         }
-        .task { await tips.load() }
         .alert("Thank you!", isPresented: $tips.thanks) { Button("OK", role: .cancel) {} } message: { Text("Your tip goes toward future development.") }
         .alert("The tip did not go through", isPresented: Binding(get: { tips.problem != nil }, set: { if !$0 { tips.problem = nil } })) {
             Button("OK", role: .cancel) {}
