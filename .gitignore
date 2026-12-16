@@ -1,0 +1,17 @@
+# build output
+app/build*/
+!app/build-mac.sh
+DerivedData/
+xcuserdata/
+.DS_Store
+
+# kept on the maintainer's machine only
+app/snapshots/
+app/build-mac-event.sh
+app/CueTiles-event.entitlements
+appstore/
+demo/
+sfx/
+mockup*.html
+REVIEW-AND-FIX-PLAN.md
+DEVICE-CHECKLIST.md
