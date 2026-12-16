@@ -2,7 +2,7 @@
 
 An instant-play soundboard for live events, for iPad and Mac. Every sound is a big coloured tile: touch it and it plays the moment your finger lands.
 
-It was written for a children's New Year show, where the person running sound has one hand free and no time to look for a file. It suits parties, school shows, theatre, sports days, quizzes and podcasts.
+I was planning to put on a little show and could not find a good sound player that was free and had no ads. So I built my own.
 
 Free, no ads, no accounts, nothing collected. MIT licensed.
 
