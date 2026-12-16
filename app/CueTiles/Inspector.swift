@@ -29,7 +29,7 @@ struct Inspector: View {
                     boardEditor($store.lib.boards[store.cur])
                 }
             }
-            .padding(22)
+            .padding(isPhone ? 14 : 22)
         }
         .background(panel)
         .environment(\.colorScheme, th.light || th.skin == .ios ? .light : .dark)
@@ -113,9 +113,9 @@ struct Inspector: View {
             }
         }
         Field(label: "Color") {
-            HStack(spacing: 8) {
+            HStack(spacing: isPhone ? 5 : 8) {
                 ForEach(0..<th.palette.count, id: \.self) { i in
-                    Circle().fill(th.rgb(i).color).frame(width: 30, height: 30)
+                    Circle().fill(th.rgb(i).color).frame(width: isPhone ? 21 : 30, height: isPhone ? 21 : 30)
                         .overlay(Circle().stroke(Color.primary, lineWidth: v.color == i ? 3 : 0).padding(-4))
                         .onTapGesture { t.wrappedValue.color = i }
                 }
@@ -219,7 +219,7 @@ struct SettingsSheet: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Settings").font(.system(size: 20, weight: .bold)).padding(.horizontal, 12).padding(.top, 22).padding(.bottom, 14)
+            Text("Settings").font(.system(size: 20, weight: .bold)).padding(.horizontal, 12).padding(.top, isPhone ? 30 : 22).padding(.bottom, 14)
             ForEach(SettingsPage.allCases.filter { Player.choosesDevices || $0 != .mixer }) { p in
                 let on = p == page
                 Button { page = p } label: {

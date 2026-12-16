@@ -1,6 +1,6 @@
 # CueTiles
 
-An instant-play soundboard for live events, for iPad and Mac. Every sound is a big coloured tile: touch it and it plays the moment your finger lands.
+An instant-play soundboard for live events, for iPhone, iPad and Mac. Every sound is a big coloured tile: touch it and it plays the moment your finger lands.
 
 I was planning to put on a little show and could not find a good sound player that was free and had no ads. So I built my own.
 
@@ -16,7 +16,7 @@ Free, no ads, no accounts, nothing collected. MIT licensed.
 
 **Mac** (macOS 14 or later, Apple silicon and Intel): get `CueTiles-1.0-mac.zip` from the [latest release](https://github.com/nurked/cuetiles/releases/latest), unzip it and drag CueTiles to Applications. The app is signed and notarized, so it opens with a normal double click.
 
-**iPad** (iPadOS 17 or later): there is no App Store version yet. Build it from source with Xcode, see below.
+**iPhone and iPad** (iOS 17 or later): the App Store version is on its way. Until then, build it from source with Xcode, see below.
 
 ## What it does
 
@@ -65,15 +65,15 @@ cd cuetiles/app && ./build-mac.sh
 
 This builds `app/build/mac/Build/Products/Release-maccatalyst/CueTiles.app` and signs it for the Mac that built it. No Apple developer account is needed. Drag the app to Applications.
 
-### iPad
+### iPhone and iPad
 
 1. Open `app/CueTiles.xcodeproj` in Xcode.
 2. Select the CueTiles target, then Signing & Capabilities. Pick your own team (a free Apple ID works) and change the bundle identifier to one of your own, for example `com.yourname.cuetiles`.
-3. Connect the iPad, choose it as the run destination and press Run.
+3. Connect the iPhone or iPad, choose it as the run destination and press Run.
 
 With a free Apple ID the app runs for seven days and then has to be installed again; a paid developer account removes that limit.
 
-The app also runs in the iPad simulator: choose any iPad simulator as the destination and press Run.
+The app also runs in the simulator: choose any iPhone or iPad simulator as the destination and press Run.
 
 ## Tests
 
@@ -88,7 +88,7 @@ The tests need one booted iPad simulator. They make no sound: the sound engine r
 | Path | What is there |
 |---|---|
 | `app/CueTiles/` | The app: SwiftUI views, the sound engine (AVAudioEngine), linking, the bundled sounds in `Seed/` |
-| `app/CueTiles.xcodeproj` | One project for iPad, iPhone and Mac (Mac Catalyst) |
+| `app/CueTiles.xcodeproj` | One project for iPhone, iPad and Mac (Mac Catalyst) |
 | `app/web/control.html` | The browser control page; `WebPage.swift` is generated from it |
 | `app/Tests/main.swift`, `app/test.sh` | The silent tests |
 | `app/build-mac.sh`, `app/release-mac.sh` | Mac build, and the signed and notarized release build |

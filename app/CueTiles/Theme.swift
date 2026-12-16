@@ -148,15 +148,18 @@ struct BarBack: View {
 }
 
 /// Button look shared by the bars and dialogs.
+/// An iPhone in landscape has less than half an iPad's height: bars, buttons and gaps are smaller there.
+let isPhone = UIDevice.current.userInterfaceIdiom == .phone
+
 struct Btn: ButtonStyle {
     let th: Theme
     var lit = false
     var tint: Color? = nil
-    var height: CGFloat = 52
-    var size: CGFloat = 18
+    var height: CGFloat = isPhone ? 36 : 52
+    var size: CGFloat = isPhone ? 15 : 18
     var dimmed = false
     /// Space left and right of the words; smaller in a narrow window.
-    var pad: CGFloat = 20
+    var pad: CGFloat = isPhone ? 12 : 20
 
     func makeBody(configuration: Configuration) -> some View {
         let t = tint ?? th.accent

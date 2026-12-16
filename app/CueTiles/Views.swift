@@ -27,7 +27,7 @@ struct RootView: View {
             HStack(spacing: 0) {
                 GridView(store: store, player: player, th: th)
                 if store.editing {
-                    Inspector(store: store, player: player, th: th).frame(width: 372)
+                    Inspector(store: store, player: player, th: th).frame(width: isPhone ? 300 : 372)
                 }
             }
             NoticeStrip(store: store, player: player, th: th)
@@ -54,6 +54,22 @@ struct RootView: View {
                     ws.sizeRestrictions?.minimumSize = CGSize(width: v[0], height: v[1]); ws.sizeRestrictions?.maximumSize = CGSize(width: v[0], height: v[1])
                 }
             }
+            // tests only: open on Settings or in Edit, to look at those layouts without a tap
+            if LinkServer.testing, let show = ProcessInfo.processInfo.environment["CUESHOW"] {
+                if show == "settings" { store.showSettings = true }
+                if show.hasPrefix("edit") { store.editing = true }
+                if show == "edit-tile" { store.selected = store.board.tiles.first?.id }
+                // "play" or "play-effects": two tiles sounding (silently: the test engine renders offline), for screenshots
+                if show.hasPrefix("play") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                        let b = store.lib.boards
+                        if show == "play-effects", b.count > 1 { store.cur = 1 }
+                        for t in b.first?.tiles.dropFirst().prefix(show == "play" ? 2 : 1) ?? [] { player.tap(t, xfOn: true, xfSec: 60) }
+                        if show == "play-effects", b.count > 1, let fx = b[1].tiles.dropFirst(2).first { player.tap(fx, xfOn: false, xfSec: 0) }
+                    }
+                }
+            }
+            if LinkServer.testing, let k = ProcessInfo.processInfo.environment["CUESKIN"], let skin = Skin(rawValue: k) { store.lib.skin = skin }
             LinkClient.shared.attach(store: store, player: player)     // first: a linked device does not serve
             LinkServer.shared.attach(store: store, player: player)
             player.apply(store.lib.sound)
@@ -80,7 +96,7 @@ struct TopBar: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(appName).font(th.font(21, .bold)).foregroundStyle(th.skin == .tron ? th.accent : th.text).padding(.trailing, 10).lineLimit(1).fixedSize()
+            Text(appName).font(th.font(isPhone ? 16 : 21, .bold)).foregroundStyle(th.skin == .tron ? th.accent : th.text).padding(.trailing, 10).lineLimit(1).fixedSize()
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: th.skin == .ios ? 0 : 6) {
                     ForEach(store.visible, id: \.self) { i in
@@ -119,7 +135,7 @@ struct TopBar: View {
             }
             Button("Settings") { showSettings = true }.buttonStyle(Btn(th: th))
         }
-        .padding(.horizontal, 24).frame(height: 78)
+        .padding(.horizontal, isPhone ? 8 : 24).frame(height: isPhone ? 46 : 78)
         .background(BarBack(th: th, editing: store.editing).ignoresSafeArea(edges: .top))
     }
 }
@@ -127,7 +143,7 @@ struct TopBar: View {
 struct TabStyle: ButtonStyle {
     let th: Theme; let on: Bool; let editing: Bool
     func makeBody(configuration: Configuration) -> some View {
-        let label = configuration.label.font(th.font(19)).lineLimit(1).padding(.horizontal, 20).frame(height: th.skin == .ios ? 46 : 54)
+        let label = configuration.label.font(th.font(isPhone ? 15 : 19)).lineLimit(1).padding(.horizontal, isPhone ? 12 : 20).frame(height: isPhone ? 34 : th.skin == .ios ? 46 : 54)
         switch th.skin {
         case .soft:
             label.foregroundStyle(on ? th.text : th.dim)
@@ -160,7 +176,7 @@ struct BottomBar: View {
         // some padding, and nothing is ever cut to "Crossf…".
         let twoRows = showFacts && !store.editing && !store.showingRemote && width < 1500
         let tight = width < 1150
-        let bh: CGFloat = tight ? 56 : 68, bp: CGFloat = tight ? 13 : 20, bs: CGFloat = tight ? 16 : 18
+        let bh: CGFloat = isPhone ? 38 : tight ? 56 : 68, bp: CGFloat = isPhone ? 11 : tight ? 13 : 20, bs: CGFloat = isPhone ? 14 : tight ? 16 : 18
         VStack(alignment: .leading, spacing: 8) {
         if twoRows {
             ScrollView(.horizontal, showsIndicators: false) { SoundFacts(store: store, player: player, th: th) }
@@ -168,20 +184,20 @@ struct BottomBar: View {
         HStack(spacing: tight ? 10 : 14) {
             if store.editing {
                 Text(store.selected == nil ? "Tap a tile to edit · hold and drag it to any cell · tap + to add sounds" : "Tap any cell to move this tile there, or hold and drag it")
-                    .font(th.font(16, .medium)).foregroundStyle(th.dim).lineLimit(2)
+                    .font(th.font(isPhone ? 13 : 16, .medium)).foregroundStyle(th.dim).lineLimit(2)
                 Spacer()
                 Button {
                     store.importMode = .add(nil); store.showImporter = true
                 } label: { Label("Import from Files", systemImage: "plus") }
-                    .buttonStyle(Btn(th: th, lit: true, tint: th.skin == .tron ? th.editTint : th.accent, height: 62)).fixedSize()
+                    .buttonStyle(Btn(th: th, lit: true, tint: th.skin == .tron ? th.editTint : th.accent, height: isPhone ? 38 : 62)).fixedSize()
             } else if store.showingRemote {
                 LinkedBar(store: store, player: player, th: th)
             } else {
                 NowPlaying(player: player, th: th)
                 if showFacts && !twoRows { SoundFacts(store: store, player: player, th: th).padding(.trailing, 8) }
                 HStack(spacing: 10) {
-                    Text("Master").font(th.font(15, .medium)).foregroundStyle(th.dim).lineLimit(1).fixedSize()
-                    Slider(value: $store.lib.master, in: 0...1).frame(width: tight ? 110 : 150).tint(th.skin == .tron || th.light ? th.accent : .white)
+                    if !isPhone { Text("Master").font(th.font(15, .medium)).foregroundStyle(th.dim).lineLimit(1).fixedSize() }
+                    Slider(value: $store.lib.master, in: 0...1).frame(width: isPhone ? 90 : tight ? 110 : 150).accessibilityLabel("Master").tint(th.skin == .tron || th.light ? th.accent : .white)
                 }
                 Button { store.lib.xfOn.toggle() } label: {
                     HStack(spacing: 10) {
@@ -198,11 +214,11 @@ struct BottomBar: View {
                     Button("Stop preview") { actions.stopPreview() }.buttonStyle(Btn(th: th, height: bh, size: bs, pad: bp)).fixedSize()
                 }
                 Button("Fade out") { actions.fadeOut() }.buttonStyle(Btn(th: th, height: bh, size: bs, pad: bp)).fixedSize()
-                Button("Stop all") { actions.stopAll() }.buttonStyle(Btn(th: th, lit: true, tint: th.danger, height: bh, size: tight ? 18 : 21, pad: bp)).fixedSize()
+                Button("Stop all") { actions.stopAll() }.buttonStyle(Btn(th: th, lit: true, tint: th.danger, height: bh, size: isPhone ? 15 : tight ? 18 : 21, pad: bp)).fixedSize()
             }
         }
         }
-        .padding(.horizontal, tight ? 16 : 24).padding(.vertical, twoRows ? 10 : 0).frame(height: twoRows ? (tight ? 122 : 136) : 100)
+        .padding(.horizontal, isPhone ? 8 : tight ? 16 : 24).padding(.vertical, twoRows ? 10 : 0).frame(height: twoRows ? (tight ? 122 : 136) : isPhone ? 52 : 100)
         .background(BarBack(th: th).ignoresSafeArea(edges: .bottom))
         .background(GeometryReader { g in
             Color.clear.onAppear { width = g.size.width }.onChange(of: g.size.width) { _, w in width = w }
@@ -231,7 +247,7 @@ struct NowPlaying: View {
                 .lineLimit(1).fixedSize()
                 .onDisappear { showCode = false }
             } else if vs.isEmpty {
-                Text("Nothing playing. Tap a tile.").font(th.font(18, .medium)).foregroundStyle(th.dim).lineLimit(1).fixedSize()
+                Text("Nothing playing. Tap a tile.").font(th.font(isPhone ? 14 : 18, .medium)).foregroundStyle(th.dim).lineLimit(1).fixedSize()
             }
             VoiceChips(voices: vs, th: th) { player.fadeOut($0, 0.3) }      // a brushed chip fades quickly instead of cutting
         }
@@ -244,20 +260,20 @@ struct NowPlaying: View {
 struct VoiceChips: View {
     let voices: [Voice]
     let th: Theme
-    var height: CGFloat = 54
+    var height: CGFloat = isPhone ? 36 : 54
     let tap: (Voice) -> Void
     var body: some View {
         ForEach(voices, id: \.tileID) { v in
             let c = th.rgb(v.color)
             Button { tap(v) } label: {
                 HStack(spacing: 12) {
-                    Text(v.title).lineLimit(1).frame(maxWidth: 200, alignment: .leading)
+                    Text(v.title).lineLimit(1).frame(maxWidth: isPhone ? 120 : 200, alignment: .leading)
                     TimelineView(.periodic(from: .now, by: 0.2)) { _ in
                         Text(v.loop && v.duration <= 0 ? "" : "-" + clock(v.remaining)).monospacedDigit().font(th.font(height > 50 ? 20 : 17))
                     }
                 }
-                .font(th.font(16)).foregroundStyle(th.skin == .tron && th.light ? th.text : .white)
-                .padding(.horizontal, 14).frame(height: height).fixedSize()
+                .font(th.font(isPhone ? 13 : 16)).foregroundStyle(th.skin == .tron && th.light ? th.text : .white)
+                .padding(.horizontal, isPhone ? 10 : 14).frame(height: height).fixedSize()
                 .background(RoundedRectangle(cornerRadius: th.btnRadius, style: .continuous)
                     .fill(th.skin == .tron ? (th.light ? c.mix(RGB(0xffffff), 0.8) : c.mix(th.dark, 0.75)).color : c.color)
                     .overlay(RoundedRectangle(cornerRadius: th.btnRadius, style: .continuous).stroke(th.skin == .tron ? c.color : .clear, lineWidth: 1.5)))
@@ -275,16 +291,16 @@ struct GridView: View {
 
     var body: some View {
         let b = store.board
-        VStack(spacing: 14) {
+        VStack(spacing: isPhone ? 7 : 14) {
             ForEach(0..<b.rows, id: \.self) { r in
-                HStack(spacing: 14) {
+                HStack(spacing: isPhone ? 7 : 14) {
                     ForEach(0..<b.cols, id: \.self) { k in
                         cell(b, r * b.cols + k).frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
             }
         }
-        .padding(.horizontal, 24).padding(.vertical, 18)
+        .padding(.horizontal, isPhone ? 8 : 24).padding(.vertical, isPhone ? 7 : 18)
         .id("\(b.id)-\(b.cols)x\(b.rows)")
     }
 
@@ -404,7 +420,7 @@ struct TileView: View {
 
     var body: some View {
         GeometryReader { g in
-            let u = max(0.4, min(1.6, min(g.size.width / 205, g.size.height / 196)))
+            let u = max(isPhone ? 0.6 : 0.4, min(1.6, min(g.size.width / 205, g.size.height / 196)))
             let c = th.rgb(tile.color)
             let playing = voice != nil
             // light version: an idle tile is a pale wash of its colour with dark words; a playing one is the full colour with white words
