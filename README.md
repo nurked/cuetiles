@@ -101,6 +101,12 @@ Version 1.0. Playback, decks, trimming and import have been used at real events 
 
 The tip section in Settings uses In-App Purchase; it shows only in an App Store build that has tips set up.
 
+## Support the project
+
+CueTiles is free and stays free. If it saved your show and you would like to support my development work, you can pay any amount you choose, starting at $50:
+
+**[Support CueTiles](https://buy.stripe.com/28E9AM04l5kF75l7RE67S00)**
+
 ## Privacy
 
 CueTiles collects nothing. See [PRIVACY.md](PRIVACY.md).
