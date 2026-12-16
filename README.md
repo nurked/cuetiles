@@ -8,9 +8,9 @@ Free, no ads, no accounts, nothing collected. MIT licensed.
 
 ![Playback, Soft look](docs/img/1-playback-soft.jpg)
 
-| Tron | Old Pad | Trim editor |
+| Tron | Old Pad | Settings |
 |---|---|---|
-| ![Tron look](docs/img/5-tron.jpg) | ![Old Pad look](docs/img/6-oldpad.jpg) | ![Trim editor](docs/img/3-trim.jpg) |
+| ![Tron look](docs/img/5-tron.jpg) | ![Old Pad look](docs/img/6-oldpad.jpg) | ![Settings](docs/img/4-settings.jpg) |
 
 ## Download
 
